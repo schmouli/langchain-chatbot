@@ -1,4 +1,4 @@
-# LangChain Project
+# LangChain Chatbot
 
 This project demonstrates the use of LangChain agents through a FastAPI backend and a simple web-based frontend. It includes implementations for utilizing built-in tools such as `llm-math` and `Wikipedia`, as well as a user-friendly interface for interacting with the LangChain agent.
 
