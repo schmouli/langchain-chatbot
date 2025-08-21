@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LangChain Web App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    textarea, input {
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      font-size: 16px;
+      background-color: #007BFF; /* Blue color */
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3; /* Darker blue on hover */
+    }
+    #response {
+      border: 1px solid #ccc;
+      padding: 10px;
+      background-color: #f9f9f9;
+      min-height: 50px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Question Answering Chatbot</h1>
+    <textarea id="question" placeholder="Enter your Math question here..."></textarea>
+    <button onclick="submitQuestion()">Submit</button>
+    <h2>Response:</h2>
+    <div id="response"></div>
+  </div>
+
+  <script>
+  async function submitQuestion() {
+    const question = document.getElementById("question").value;
+    const responseBox = document.getElementById("response");
+
+    if (!question) {
+      responseBox.innerText = "Please enter a question.";
+      return;
+    }
+
+    // Send the question to the FastAPI backend
+    try {
+      const askResponse = await fetch("http://localhost:5000/ask", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ question }),
+      });
+
+      if (!askResponse.ok) {
+        throw new Error("Failed to submit question.");
+      }
+
+      // Wait for the backend to process the question
+      const response = await fetch("http://localhost:5000/response");
+      if (!response.ok) {
+        throw new Error("Failed to fetch response.");
+      }
+
+      const data = await response.json();
+      console.log("Full JSON response:", data); // Log the full response to the console
+
+      // Extract and display the final answer from the JSON response
+      responseBox.innerText = data.response || "No response available.";
+    } catch (error) {
+      responseBox.innerText = `Error: ${error.message}`;
+    }
+  }
+  </script>
+</body>
+</html>
